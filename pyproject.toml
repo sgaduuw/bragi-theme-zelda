@@ -15,7 +15,7 @@ dependencies = [
     # Pillow provides PIL.Image, used by rom.decoder to render 2bpp tiles into
     # PNG bytes at request time. Runtime dep because the delivery route depends
     # on it for every sprite extraction.
-    "pillow>=12.2,<13.0",
+    "pillow>=12.2,<14.0",
 ]
 
 [project.entry-points."bragi.plugins"]
