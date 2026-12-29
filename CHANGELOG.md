@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The footer shows the profile links of the site's owner (with `rel="me"`),
+  as bragi's own themes do. Without links in the owner's profile nothing
+  changes.
+- Styles for the Markdown callouts (`::: note`, `tip`, `info`, `warning`
+  and `danger`) and for the résumé page, which asked for a stylesheet the
+  theme didn't have.
+- The home page has a canonical address, and the description and "noindex"
+  setting of the page you chose as home page.
+- A tag page links to the feed of that tag.
+- Every page names bragi as its generator.
+
+### Fixed
+
+- Printing with the dark theme chosen no longer leaves the rest of the last
+  page black.
+
 ### Changed
 
 - Building the images waits up to 30 minutes for PyPI to list the new

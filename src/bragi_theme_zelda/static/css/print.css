@@ -29,6 +29,7 @@
     max-width: none;
   }
   main { padding: 0; }
+  html { background: #fff; }
   body { background: #fff; color: #000; font-family: serif; }
   h1, h2, h3 { font-family: serif; letter-spacing: 0; }
   a { color: #000; text-decoration: underline; }
@@ -42,4 +43,5 @@
     color: #000;
     border: 1px solid #000;
   }
+  .callout { border-color: #000; }
 }

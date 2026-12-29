@@ -344,6 +344,26 @@ footer.site .rupee-counter:hover {
   color: var(--chrome-fg);
 }
 
+/* The owner's profile links, on a row of their own. */
+footer.site .profile-links {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-sm) var(--space-md);
+}
+footer.site .profile-links__heading { font-size: inherit; margin: 0; }
+footer.site .profile-links__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-md);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+footer.site .profile-links__item { margin: 0; }
+footer.site .profile-links__link { color: inherit; }
+
 /* ===== MAP sidebar ===== */
 
 .map-sidebar {
@@ -619,6 +639,32 @@ sup.footnote-ref a::after { content: "]"; }
 .textbox__body p { margin: 0 0 var(--space-xs); }
 .textbox__body p:last-child { margin-bottom: 0; }
 .textbox__body a { color: var(--panel-label-fg); text-decoration: underline; }
+
+/* ===== Markdown callouts (`::: note`) =====
+ *
+ * On the page colour, so links and text keep the contrast they have in the
+ * body text. The title names the type; the colour only supports it. */
+
+.callout {
+  border: 2px solid var(--panel-border);
+  border-left: 8px solid var(--callout-accent);
+  border-radius: 3px;
+  padding: var(--space-sm) var(--space-md);
+  margin: var(--space-md) 0;
+}
+.callout__title {
+  font-family: var(--font-pixel);
+  font-size: 0.625rem;
+  letter-spacing: 0.05em;
+  margin: var(--space-xs) 0;
+}
+.callout__body > :first-child { margin-top: 0; }
+.callout__body > :last-child { margin-bottom: 0; }
+.callout--note { --callout-accent: var(--muted-fg); }
+.callout--tip { --callout-accent: var(--accent-link); }
+.callout--info { --callout-accent: var(--accent-info); }
+.callout--warning { --callout-accent: var(--accent-tip-fg); }
+.callout--danger { --callout-accent: var(--accent-warn); }
 
 /* ===== Pause-menu homepage + inventory grid ===== */
 

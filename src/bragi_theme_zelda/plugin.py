@@ -35,7 +35,8 @@ _SECTION_SLUG_MAP: dict[str, str] = {
 
 
 class _NullSite:
-    """Used by template helpers when no site is in scope (e.g. error pages).
+    """Used by template helpers when no site is in scope (e.g. a bare
+    Jinja environment in a unit test).
 
     Returns an empty extra_settings so the rom-sprite helpers fall
     back to placeholders silently.
@@ -229,13 +230,51 @@ def resolve_home(site: Any) -> Generator[None]:
         yield
         return
 
-    tiles = _home_tiles_for(site)
-    body = render_template("delivery/home/pause_menu.html", site=site, tiles=tiles)
+    body = render_template(
+        "delivery/home/pause_menu.html",
+        site=site,
+        tiles=_home_tiles_for(site),
+        **_home_metadata_for(site),
+    )
     # pluggy injects the _Result object into the generator via .send() on
     # the yield; mypy can't see through pluggy's hookwrapper protocol, so
     # type the outcome as Any to access force_result.
     outcome: Any = yield
     outcome.force_result(Response(body, mimetype="text/html"))
+
+
+def _home_metadata_for(site: Any) -> dict[str, Any]:
+    """Return the canonical address, description and noindex for the head of `/`.
+
+    From the site's home page when visitors can see it, the way bragi itself
+    would fill them, so the head agrees with the sitemap.
+    """
+    from bragi.core.db import SessionLocal
+    from bragi.core.models.page import Page as _Page
+    from bragi.core.models.page import PageKind, PageStatus
+    from bragi.core.models.user import User
+    from bragi.core.profiles import profile_view
+    from bragi.core.seo import effective_metadata
+
+    with SessionLocal() as session:
+        page = session.get(_Page, site.home_page_id) if site.home_page_id else None
+        if page and page.site_id == site.id and page.status == PageStatus.PUBLISHED:
+            is_profile = page.kind == PageKind.PROFILE and page.author_id
+            author = session.get(User, page.author_id) if is_profile else None
+            metadata = effective_metadata(
+                item=page,
+                site=site,
+                public_path="/",
+                db=session,
+                page_kind=page.kind,
+                profile=profile_view(author) if author else None,
+            )
+            return {
+                "canonical_url": metadata.canonical_url,
+                "meta_description": metadata.description,
+                "noindex": metadata.noindex,
+            }
+    return {"canonical_url": f"{site.base_url}/" if site.canonical_url else None}
 
 
 def _home_tiles_for(site: Any) -> list[dict[str, str]]:
