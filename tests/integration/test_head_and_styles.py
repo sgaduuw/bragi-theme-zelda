@@ -79,6 +79,18 @@ def test_a_profile_as_home_page_is_described_by_the_bio(
     assert '<meta name="description" content="I map dungeons">' in _head(client)
 
 
+def test_another_kind_of_home_page_does_not_render_the_bio(
+    client, db_session, site, monkeypatch
+) -> None:
+    # Rendering a bio can call an outside service, for an embed in it.
+    def fail(_user: object) -> None:
+        raise AssertionError("rendered the bio")
+
+    monkeypatch.setattr("bragi.core.profiles.profile_view", fail)
+    _set_home(db_session, site)
+    _head(client)
+
+
 @pytest.mark.parametrize("why", ["draft", "other site"])
 def test_a_home_page_visitors_cannot_see_stays_private(
     client, db_session, site, why
