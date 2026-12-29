@@ -139,7 +139,7 @@ wheels = [
 
 [[package]]
 name = "bragi-theme-zelda"
-version = "0.4.20"
+version = "0.5.0"
 source = { editable = "." }
 dependencies = [
     { name = "jinja2" },

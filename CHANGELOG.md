@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-30
+
 ### Added
 
 - The footer shows the profile links of the site's owner (with `rel="me"`),
@@ -30,7 +32,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Building the images waits up to 30 minutes for PyPI to list the new
+- The images are built on bragi 1.57.2. It has no database migration, and
+  the theme still works with bragi 1.57.0.
+- Building the images waits about 30 minutes for PyPI to list the new
   theme version. The images of 0.4.20 came late, because PyPI wasn't up to
   date everywhere when they were first built.
 
