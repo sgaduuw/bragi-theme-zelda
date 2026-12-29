@@ -243,7 +243,8 @@ def _home_tiles_for(site: Any) -> list[dict[str, str]]:
 
     Each tile carries: slug, title, url, sprite. Lists the children of the
     site's home page; without any, the [LA, OoT, About] pages. Only pages
-    that visitors can open, so a fresh site has no tiles.
+    that visitors can open, so a fresh site has no tiles, and never the
+    home page itself.
 
     The sprite value is the PNG filename stem under
     `static/sprites/items/`; the template appends `.png`.
@@ -276,6 +277,7 @@ def _home_tiles_for(site: Any) -> list[dict[str, str]]:
         },
     ]
 
+    home_id = site.home_page_id
     with SessionLocal() as session:
         served = served_page_ids(session, site)
 
@@ -285,9 +287,8 @@ def _home_tiles_for(site: Any) -> list[dict[str, str]]:
                 .filter_by(site_id=site.id, parent_id=parent_id)
                 .order_by(_Page.menu_order, _Page.title)
             )
-            return [p for p in pages if p.id in served]
+            return [p for p in pages if p.id in served and p.id != home_id]
 
-        home_id = getattr(site, "home_page_id", None)
         children = served_below(home_id) if home_id is not None else []
         if not children:
             top_level = {p.slug for p in served_below(None)}

@@ -189,11 +189,14 @@ def test_404_page_renders_zzz_scene(client) -> None:
     assert b'content="noindex"' in resp.data
 
 
-def test_500_page_renders_game_over(client) -> None:
+def _add_failing_route(client) -> None:
     @client.application.route("/__boom")
     def _boom():
         raise RuntimeError("boom")
 
+
+def test_500_page_renders_game_over(client) -> None:
+    _add_failing_route(client)
     resp = client.get("/__boom", headers={"Host": "zelda.test"})
     assert resp.status_code == 500
     assert b"GAME OVER" in resp.data
@@ -247,10 +250,7 @@ def test_other_themes_keep_their_error_pages(client, db_session) -> None:
     )
     db_session.commit()
 
-    @client.application.route("/__boom")
-    def _boom():
-        raise RuntimeError("boom")
-
+    _add_failing_route(client)
     for path, status in (("/nope/", 404), ("/__boom", 500)):
         resp = client.get(path, headers={"Host": "other.test"})
         assert resp.status_code == status
@@ -263,9 +263,37 @@ def _tile_urls(client) -> list[str]:
     return re.findall(r'pause-menu__tile">\s*<a href="([^"]+)"', html)
 
 
-def test_default_tiles_need_a_page(client) -> None:
-    """Only `links-awakening` exists here, not the other two."""
+def test_default_tiles_need_a_page(client, db_session) -> None:
+    """A page elsewhere in the tree is not at the address of a default tile."""
+    from bragi.core.models.page import Page, PageStatus
+
+    la = db_session.query(Page).filter_by(slug="links-awakening").one()
+    db_session.add(
+        Page(
+            site_id=la.site_id,
+            slug="about",
+            title="About",
+            parent_id=la.id,
+            status=PageStatus.PUBLISHED,
+            author_id=la.author_id,
+        )
+    )
+    db_session.commit()
     assert _tile_urls(client) == ["/links-awakening/"]
+
+
+def test_no_tile_for_the_home_page_itself(client, db_session) -> None:
+    from bragi.core.models.page import Page
+    from bragi.core.models.site import Site
+
+    tail_cave = db_session.query(Page).filter_by(slug="tail-cave").one()
+    db_session.delete(tail_cave)
+    site = db_session.query(Site).one()
+    site.home_page_id = (
+        db_session.query(Page).filter_by(slug="links-awakening").one().id
+    )
+    db_session.commit()
+    assert _tile_urls(client) == []
 
 
 @pytest.mark.parametrize("home_published", [True, False])
