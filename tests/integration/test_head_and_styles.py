@@ -186,3 +186,19 @@ def test_every_callout_type_has_a_colour(client) -> None:
         assert re.search(
             rf"\.callout--{name}\b[^{{}}]*{{[^}}]*--callout-accent:", css
         ), name
+
+
+def test_every_image_and_embed_class_of_bragi_has_a_style(client) -> None:
+    from importlib.resources import files
+
+    bragi = (files("bragi.contrib.theme_default") / "static/theme.css").read_text()
+    ours = client.get("/theme/zelda/static/css/theme.css", headers=HOST).text
+    pattern = r"\.(?:bragi-embed|size-|align-|credit)[\w-]*"
+    wanted = set(re.findall(pattern, bragi))
+    assert {".bragi-embed--youtube", ".size-small", ".align-left", ".credit"} <= wanted
+    assert wanted - set(re.findall(pattern, ours)) == set()
+
+
+def test_a_large_image_stays_inside_the_page(client) -> None:
+    css = client.get("/theme/zelda/static/css/theme.css", headers=HOST).text
+    assert re.search(r"^img \{ max-width: 100%; height: auto; \}", css, re.M)
