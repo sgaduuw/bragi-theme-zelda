@@ -604,6 +604,67 @@ sup.footnote-ref a::after { content: "]"; }
   margin: 0 0 var(--space-xs);
 }
 
+/* ===== Images, credits and embeds =====
+ *
+ * bragi's editor and embeds put these class names in the content; the sizes
+ * match bragi's own themes, because its image files are made for them. */
+
+img { max-width: 100%; height: auto; }
+img.size-small { max-width: 33%; }
+img.size-medium { max-width: 66%; }
+img.align-left { float: left; margin: var(--space-sm) var(--space-md) var(--space-sm) 0; }
+img.align-right { float: right; margin: var(--space-sm) 0 var(--space-sm) var(--space-md); }
+img.align-center,
+img.size-full { display: block; float: none; margin: var(--space-sm) auto; }
+img.align-center { clear: both; }
+
+figure { margin: var(--space-md) 0; }
+.credit { font-size: 0.85rem; font-style: italic; }
+.zelda-prose .credit a { font-weight: 400; }
+
+.bragi-embed { margin: var(--space-lg) 0; }
+.bragi-embed iframe { max-width: 100%; }
+.bragi-embed--youtube {
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border: 2px solid var(--panel-border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.bragi-embed--youtube iframe { width: 100%; height: 100%; border: 0; }
+.bragi-embed--youtube-cto button {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+/* Inside the frame, which would cut off a ring around it. */
+.bragi-embed--youtube-cto button:focus-visible { outline: 4px solid var(--gb-3); outline-offset: -4px; }
+.bragi-embed--youtube-cto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.bragi-embed-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: var(--space-xs) var(--space-md);
+  background: var(--gb-0);
+  color: var(--gb-3);
+  border: 2px solid var(--gb-3);
+  border-radius: 3px;
+  font-size: 2rem;
+}
+/* An embed that couldn't be fetched yet shows its address. */
+.bragi-embed--pending {
+  border: 2px solid var(--panel-border);
+  border-radius: 3px;
+  padding: var(--space-sm) var(--space-md);
+}
+.bragi-embed--pending a { overflow-wrap: anywhere; }
+
 /* ===== Text-box callouts ===== */
 
 .textbox {

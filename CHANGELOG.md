@@ -17,11 +17,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   theme didn't have.
 - The home page has a canonical address, and the description and "noindex"
   setting of the page you chose as home page.
+- Styles for YouTube videos and other embeds, for the image sizes and
+  alignment you choose in the editor, and for photo credits.
 - A tag page links to the feed of that tag.
 - Every page names bragi as its generator.
 
 ### Fixed
 
+- A large image no longer runs off the side of the page.
 - Printing with the dark theme chosen no longer leaves the rest of the last
   page black.
 

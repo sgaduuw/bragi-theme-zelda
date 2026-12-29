@@ -43,5 +43,6 @@
     color: #000;
     border: 1px solid #000;
   }
-  .callout { border-color: #000; }
+  .callout,
+  .bragi-embed--pending { border-color: #000; }
 }

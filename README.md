@@ -25,7 +25,8 @@ not intended as a general-purpose Zelda theme.
   rupee counter, PUSH START splash, item-acquired flourish between sections, pause-menu
   inventory homepage, ZZZZZ 404, heart-container `<hr>`, inventory-row pinned posts.
 - **bragi extras:** styles for the résumé page and for Markdown callouts (`::: note`, `tip`,
-  `info`, `warning`, `danger`), and your profile links in the footer.
+  `info`, `warning`, `danger`), image sizes and alignment, photo credits and embeds, and your
+  profile links in the footer.
 - **`prefers-reduced-motion` respected:** Any animation that moves (ZZZZZ float, item-
   acquired scroll, PUSH START blink) switches to a static render.
 
