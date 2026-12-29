@@ -24,8 +24,8 @@ not intended as a general-purpose Zelda theme.
 - **Seven cosplay motifs:** text-box callouts (Owl / Marin / Tarin / Ulrira portraits),
   rupee counter, PUSH START splash, item-acquired flourish between sections, pause-menu
   inventory homepage, ZZZZZ 404, heart-container `<hr>`, inventory-row pinned posts.
-- **Everything bragi offers a theme:** styles for the résumé page and for Markdown callouts
-  (`::: note`, `tip`, `info`, `warning`, `danger`), and your profile links in the footer.
+- **bragi extras:** styles for the résumé page and for Markdown callouts (`::: note`, `tip`,
+  `info`, `warning`, `danger`), and your profile links in the footer.
 - **`prefers-reduced-motion` respected:** Any animation that moves (ZZZZZ float, item-
   acquired scroll, PUSH START blink) switches to a static render.
 

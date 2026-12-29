@@ -252,13 +252,21 @@ def _home_metadata_for(site: Any) -> dict[str, Any]:
     from bragi.core.db import SessionLocal
     from bragi.core.models.page import Page as _Page
     from bragi.core.models.page import PageStatus
+    from bragi.core.models.user import User
+    from bragi.core.profiles import profile_view
     from bragi.core.seo import effective_metadata
 
     with SessionLocal() as session:
         page = session.get(_Page, site.home_page_id) if site.home_page_id else None
         if page and page.site_id == site.id and page.status == PageStatus.PUBLISHED:
+            author = session.get(User, page.author_id) if page.author_id else None
             metadata = effective_metadata(
-                item=page, site=site, public_path="/", db=session, page_kind=page.kind
+                item=page,
+                site=site,
+                public_path="/",
+                db=session,
+                page_kind=page.kind,
+                profile=profile_view(author),  # only used for a profile page
             )
             return {
                 "canonical_url": metadata.canonical_url,

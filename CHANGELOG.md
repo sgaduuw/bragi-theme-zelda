@@ -20,6 +20,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A tag page links to the feed of that tag.
 - Every page names bragi as its generator.
 
+### Fixed
+
+- Printing with the dark theme chosen no longer leaves the rest of the last
+  page black.
+
 ### Changed
 
 - Building the images waits up to 30 minutes for PyPI to list the new

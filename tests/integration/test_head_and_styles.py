@@ -1,3 +1,4 @@
+# ruff: noqa: F811 (the imported `client` fixture)
 """What bragi's own templates and content expect every theme to have."""
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ HOST = {"Host": "zelda.test"}
 
 
 @pytest.fixture
-def site(client, db_session) -> Site:  # noqa: F811
+def site(client, db_session) -> Site:
     site = db_session.query(Site).one()
     site.canonical_url = "https://zelda.test/"
     db_session.commit()
@@ -25,12 +26,12 @@ def site(client, db_session) -> Site:  # noqa: F811
 
 
 def _set_home(db_session, site: Site, **fields: object) -> None:
-    fields = {"status": PageStatus.PUBLISHED, **fields}
     page = Page(
         site_id=site.id,
         slug="home",
         title="Home",
         author_id=site.owner_user_id,
+        status=PageStatus.PUBLISHED,
         **fields,
     )
     db_session.add(page)
@@ -39,23 +40,23 @@ def _set_home(db_session, site: Site, **fields: object) -> None:
     db_session.commit()
 
 
-def _head(client, path: str = "/") -> str:  # noqa: F811
+def _head(client, path: str = "/") -> str:
     resp = client.get(path, headers=HOST)
     assert resp.status_code == 200
     return resp.text.partition("</head>")[0]
 
 
-def test_home_without_a_home_page_has_its_address(client, site) -> None:  # noqa: F811
+def test_home_without_a_home_page_has_its_address(client, site) -> None:
     head = _head(client)
     assert '<link rel="canonical" href="https://zelda.test/">' in head
     assert 'name="description"' not in head
 
 
-def test_home_has_no_address_when_the_site_has_none(client) -> None:  # noqa: F811
+def test_home_has_no_address_when_the_site_has_none(client) -> None:
     assert 'rel="canonical"' not in _head(client)
 
 
-def test_home_uses_the_home_pages_own_metadata(client, db_session, site) -> None:  # noqa: F811
+def test_home_uses_the_home_pages_own_metadata(client, db_session, site) -> None:
     _set_home(db_session, site, meta_description="All my maps", noindex=True)
     head = _head(client)
     assert '<link rel="canonical" href="https://zelda.test/">' in head
@@ -63,14 +64,46 @@ def test_home_uses_the_home_pages_own_metadata(client, db_session, site) -> None
     assert '<meta name="robots" content="noindex">' in head
 
 
-def test_a_draft_home_page_stays_private(client, db_session, site) -> None:  # noqa: F811
-    _set_home(db_session, site, meta_description="Secret", status=PageStatus.DRAFT)
+def test_home_follows_a_canonical_address_elsewhere(client, db_session, site) -> None:
+    _set_home(db_session, site, canonical_url="https://elsewhere.example/maps/")
+    assert '<link rel="canonical" href="https://elsewhere.example/maps/">' in _head(
+        client
+    )
+
+
+def test_a_profile_as_home_page_is_described_by_the_bio(
+    client, db_session, site
+) -> None:
+    db_session.query(User).one().bio = "I map dungeons"
+    _set_home(db_session, site, kind=PageKind.PROFILE)
+    assert '<meta name="description" content="I map dungeons">' in _head(client)
+
+
+@pytest.mark.parametrize("why", ["draft", "other site"])
+def test_a_home_page_visitors_cannot_see_stays_private(
+    client, db_session, site, why
+) -> None:
+    _set_home(db_session, site, meta_description="Secret")
+    page = db_session.get(Page, site.home_page_id)
+    if why == "draft":
+        page.status = PageStatus.DRAFT
+    else:
+        other = Site(
+            hostname="other.test",
+            slug="other",
+            title="Other",
+            owner_user_id=site.owner_user_id,
+        )
+        db_session.add(other)
+        db_session.flush()
+        page.site_id = other.id
+    db_session.commit()
     head = _head(client)
     assert "Secret" not in head
     assert '<link rel="canonical" href="https://zelda.test/">' in head
 
 
-def test_every_page_links_to_the_owners_profiles(client, db_session) -> None:  # noqa: F811
+def test_every_page_links_to_the_owners_profiles(client, db_session) -> None:
     page = client.get("/links-awakening/", headers=HOST).text
     assert 'class="profile-links"' not in page
     db_session.query(User).one().profile_links = [
@@ -81,11 +114,11 @@ def test_every_page_links_to_the_owners_profiles(client, db_session) -> None:  #
     assert re.search(r'href="https://m\.example/@o"\s+rel="me">Mastodon<', footer)
 
 
-def test_head_names_the_generator(client) -> None:  # noqa: F811
+def test_head_names_the_generator(client) -> None:
     assert '<meta name="generator" content="Bragi">' in _head(client)
 
 
-def test_a_tag_page_links_its_own_feed(client, db_session, site) -> None:  # noqa: F811
+def test_a_tag_page_links_its_own_feed(client, db_session, site) -> None:
     db_session.add(
         Page(
             site_id=site.id,
@@ -115,7 +148,7 @@ def test_a_tag_page_links_its_own_feed(client, db_session, site) -> None:  # noq
     assert client.get(feeds[1], headers=HOST).status_code == 200
 
 
-def test_a_resume_page_loads_its_styles(client, db_session, site) -> None:  # noqa: F811
+def test_a_resume_page_loads_its_styles(client, db_session, site) -> None:
     db_session.add(
         Page(
             site_id=site.id,
@@ -133,7 +166,7 @@ def test_a_resume_page_loads_its_styles(client, db_session, site) -> None:  # no
         assert client.get(sheet, headers=HOST).status_code == 200, sheet
 
 
-def test_every_callout_type_has_a_colour(client) -> None:  # noqa: F811
+def test_every_callout_type_has_a_colour(client) -> None:
     from bragi.contrib.callouts.directive import CALLOUT_TYPES
 
     css = client.get("/theme/zelda/static/css/theme.css", headers=HOST).text

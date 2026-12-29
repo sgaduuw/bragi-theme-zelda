@@ -3,7 +3,7 @@
 
 .resume .tagline { font-weight: 600; margin: 0; }
 .resume .location,
-.resume .meta { color: var(--muted-fg); font-size: 0.9rem; margin: 0 0 var(--space-xs); }
+.resume .meta { font-size: 0.9rem; margin: 0 0 var(--space-xs); }
 
 .resume .profile-links,
 .resume .certifications ul,
@@ -17,8 +17,6 @@
 .resume .skills dd { margin: 0 0 var(--space-sm); }
 
 @media print {
-  .resume .location,
-  .resume .meta { color: #000; }
   .resume h2 { border-color: #000; }
   .resume .position,
   .resume .project,
