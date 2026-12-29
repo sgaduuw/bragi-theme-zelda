@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.20] - 2026-12-29
+
+### Changed
+
+- The images are built on bragi 1.57.1. It has no database migration, and
+  the theme still works with bragi 1.57.0.
+
 ### Fixed
 
 - The theme no longer replaces the error pages of your other sites. It
