@@ -24,15 +24,24 @@ not intended as a general-purpose Zelda theme.
 - **Seven cosplay motifs:** text-box callouts (Owl / Marin / Tarin / Ulrira portraits),
   rupee counter, PUSH START splash, item-acquired flourish between sections, pause-menu
   inventory homepage, ZZZZZ 404, heart-container `<hr>`, inventory-row pinned posts.
+- **bragi extras:** styles for the résumé page and for Markdown callouts (`::: note`, `tip`,
+  `info`, `warning`, `danger`), image sizes and alignment, photo credits and embeds, and your
+  profile links in the footer.
 - **`prefers-reduced-motion` respected:** Any animation that moves (ZZZZZ float, item-
   acquired scroll, PUSH START blink) switches to a static render.
 
-## Status: v0.4.20
+## Status: v0.5.0
+
+v0.5.0 fills the gaps between this theme and bragi's own themes: your profile
+links in the footer, styles for callouts, the résumé page, images, photo
+credits and embeds, and a description and (if the site has a canonical URL) a
+canonical address for the home page. Large images no longer run off the page.
+The variant images are built on bragi v1.57.2.
 
 v0.4.20 fixes the tiles on the home page: they link to the right address,
 and pages that visitors can't open get no tile. The theme now uses bragi's
 own error handling, so it no longer changes the error pages of your other
-sites. The variant images are built on bragi v1.57.1.
+sites. Its variant images are built on bragi v1.57.1.
 
 v0.4.19 keeps the uploaded ROM when the site's slug changes. The ROM is
 now stored in the site's fixed upload folder, so the theme needs bragi
@@ -340,13 +349,13 @@ directly instead of writing a downstream Dockerfile:
 
 ```dockerfile
 # Delivery container — bragi-delivery + bragi-theme-zelda preinstalled.
-FROM ghcr.io/sgaduuw/bragi-delivery-zelda:v0.4.20
+FROM ghcr.io/sgaduuw/bragi-delivery-zelda:v0.5.0
 # That's it. No further pip install step needed.
 ```
 
 ```dockerfile
 # Admin container — bragi-admin + bragi-theme-zelda preinstalled.
-FROM ghcr.io/sgaduuw/bragi-admin-zelda:v0.4.20
+FROM ghcr.io/sgaduuw/bragi-admin-zelda:v0.5.0
 # That's it. No further pip install step needed.
 ```
 
@@ -378,10 +387,10 @@ for development against an unreleased commit.
 #### Delivery container
 
 ```dockerfile
-FROM ghcr.io/sgaduuw/bragi-delivery:v1.57.1
+FROM ghcr.io/sgaduuw/bragi-delivery:v1.57.2
 
 # Install from PyPI (pin to a specific version).
-RUN pip install --no-cache-dir bragi-theme-zelda==0.4.20
+RUN pip install --no-cache-dir bragi-theme-zelda==0.5.0
 
 # For development against an unreleased commit, use the git+https form instead:
 # RUN pip install --no-cache-dir \
@@ -391,10 +400,10 @@ RUN pip install --no-cache-dir bragi-theme-zelda==0.4.20
 #### Admin container
 
 ```dockerfile
-FROM ghcr.io/sgaduuw/bragi-admin:v1.57.1
+FROM ghcr.io/sgaduuw/bragi-admin:v1.57.2
 
 # Install from PyPI (pin to a specific version).
-RUN pip install --no-cache-dir bragi-theme-zelda==0.4.20
+RUN pip install --no-cache-dir bragi-theme-zelda==0.5.0
 
 # For development against an unreleased commit, use the git+https form instead:
 # RUN pip install --no-cache-dir \
@@ -403,7 +412,7 @@ RUN pip install --no-cache-dir bragi-theme-zelda==0.4.20
 
 Replace the version pins with the versions to deploy; theme versions from 0.4.19 need bragi
 1.57.0 or later. v0.1.1 is the first PyPI-published
-release; v0.1.0 is git-tag-only. v0.4.20 is the current release.
+release; v0.1.0 is git-tag-only. v0.5.0 is the current release.
 
 ## Development
 

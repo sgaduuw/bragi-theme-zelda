@@ -7,6 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-30
+
+### Added
+
+- The footer shows the profile links of the site's owner (with `rel="me"`),
+  as bragi's own themes do. Without links in the owner's profile nothing
+  changes.
+- Styles for the Markdown callouts (`::: note`, `tip`, `info`, `warning`
+  and `danger`) and for the résumé page, which asked for a stylesheet the
+  theme didn't have.
+- The home page has a canonical address, if the site has a canonical URL,
+  and the description and "noindex" setting of the page you chose as home
+  page.
+- Styles for YouTube videos and other embeds, for the image sizes and
+  alignment you choose in the editor, and for photo credits.
+- A tag page links to the feed of that tag.
+- Every page names bragi as its generator.
+
+### Fixed
+
+- A large image no longer runs off the side of the page.
+- A divider between two parts of a text shows its heart containers. It was
+  an empty space, because the styles named a file that doesn't exist.
+- Printing with the dark theme chosen no longer leaves the rest of the last
+  page black.
+
+### Changed
+
+- The images are built on bragi 1.57.2. It has no database migration, and
+  the theme still works with bragi 1.57.0. If your uploads folder is a
+  symbolic link, read bragi's notes about backups before upgrading.
+- Building the images waits about 30 minutes for PyPI to list the new
+  theme version. The images of 0.4.20 came late, because PyPI wasn't up to
+  date everywhere when they were first built.
+
 ## [0.4.20] - 2026-12-29
 
 ### Changed
