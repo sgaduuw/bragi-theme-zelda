@@ -367,10 +367,10 @@ for development against an unreleased commit.
 #### Delivery container
 
 ```dockerfile
-FROM ghcr.io/sgaduuw/bragi-delivery:v1.33.0
+FROM ghcr.io/sgaduuw/bragi-delivery:v1.57.0
 
 # Install from PyPI (pin to a specific version).
-RUN pip install --no-cache-dir bragi-theme-zelda==0.4.15
+RUN pip install --no-cache-dir bragi-theme-zelda==0.4.18
 
 # For development against an unreleased commit, use the git+https form instead:
 # RUN pip install --no-cache-dir \
@@ -380,17 +380,18 @@ RUN pip install --no-cache-dir bragi-theme-zelda==0.4.15
 #### Admin container
 
 ```dockerfile
-FROM ghcr.io/sgaduuw/bragi-admin:v1.33.0
+FROM ghcr.io/sgaduuw/bragi-admin:v1.57.0
 
 # Install from PyPI (pin to a specific version).
-RUN pip install --no-cache-dir bragi-theme-zelda==0.4.15
+RUN pip install --no-cache-dir bragi-theme-zelda==0.4.18
 
 # For development against an unreleased commit, use the git+https form instead:
 # RUN pip install --no-cache-dir \
 #     "git+https://github.com/sgaduuw/bragi-theme-zelda.git@<sha-or-branch>"
 ```
 
-Replace the version pin with the version to deploy. v0.1.1 is the first PyPI-published
+Replace the version pins with the versions to deploy; theme versions after 0.4.18 need bragi
+1.57.0 or later. v0.1.1 is the first PyPI-published
 release; v0.1.0 is git-tag-only. v0.4.18 is the current release.
 
 ## Development

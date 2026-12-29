@@ -13,9 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- The uploaded ROM is still found after the site's slug changes, so the
-  sprites no longer fall back to placeholders. If they already did after
-  a slug change with bragi 1.56.1 or earlier, upload the ROM again.
+- The uploaded ROM is still found after the site's slug changes. Before,
+  the sprites went blank while the admin still showed the ROM as active.
+  If you changed the slug before this update and sprites are missing or
+  come from an older ROM, upload the ROM again.
 
 ## [0.4.18] - 2026-06-20
 
