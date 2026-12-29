@@ -31,7 +31,9 @@ not intended as a general-purpose Zelda theme.
 
 v0.4.19 keeps the uploaded ROM when the site's slug changes. The ROM is
 now stored in the site's fixed upload folder, so the theme needs bragi
-1.57.0 or later. The variant images are built on bragi v1.57.0.
+1.57.0 or later. The variant images are built on bragi v1.57.0; the
+v0.4.18 images used v1.36.0, so read the changelog before upgrading
+from those.
 
 v0.4.18 fixes prose links reading as ordinary underlined body text. On
 the GB palette a link dark enough to clear WCAG AA against the page sits
