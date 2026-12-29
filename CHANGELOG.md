@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Building the images waits up to 30 minutes for PyPI to list the new
+  theme version. The images of 0.4.20 came late, because PyPI wasn't up to
+  date everywhere when they were first built.
+
 ## [0.4.20] - 2026-12-29
 
 ### Changed
