@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The theme no longer replaces the error pages of your other sites. It
+  now ships `delivery/error.html` instead of its own error handling, so
+  bragi's redirect rules apply too: a page that was renamed and renamed
+  back redirects, where it gave an error 500.
+- Addresses that are gone for good (410) get a themed page, and error
+  pages tell search engines not to index them.
+- The tiles on the home page link to the right address for pages below
+  the home page. Pages that visitors can't open get no tile, which also
+  goes for the built-in Link's Awakening, Ocarina of Time and About tiles.
+
 ## [0.4.19] - 2026-12-29
 
 ### Changed
