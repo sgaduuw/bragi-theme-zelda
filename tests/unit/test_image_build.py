@@ -22,7 +22,8 @@ def test_install_is_retried(
     [command] = re.findall(r"^RUN (.*pip install.*)$", text, re.M)
     log = tmp_path / "log"
     pip = f'#!/bin/sh\necho "$@" >> {log}\n[ $(wc -l < {log}) -gt {missing} ]\n'
-    for name, script in {"pip": pip, "sleep": "#!/bin/sh\n"}.items():
+    sleep = f'#!/bin/sh\necho "$@" >> {tmp_path}/waits\n'
+    for name, script in {"pip": pip, "sleep": sleep}.items():
         (tmp_path / name).write_text(script)
         (tmp_path / name).chmod(0o755)
     env = {"PATH": f"{tmp_path}:{os.environ['PATH']}", "THEME_VERSION": "1.2.3"}
@@ -32,3 +33,6 @@ def test_install_is_retried(
     assert result.returncode == status
     calls = log.read_text().splitlines()
     assert calls == ["install --no-cache-dir bragi-theme-zelda==1.2.3"] * tries
+    waits = tmp_path / "waits"
+    waited = waits.read_text().split() if waits.exists() else []
+    assert waited == ["15"] * min(missing, tries)
