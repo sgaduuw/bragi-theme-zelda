@@ -770,6 +770,7 @@ figure { margin: var(--space-md) 0; }
   max-width: 40rem;
 }
 
+.pause-menu__tile { margin: 0; } /* or `li + li` moves all but the first down */
 .pause-menu__tile a {
   display: block;
   padding: var(--space-md);
