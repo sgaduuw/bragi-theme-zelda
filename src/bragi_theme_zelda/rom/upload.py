@@ -65,22 +65,23 @@ def validate_la_rom(data: bytes) -> None:
         )
 
 
-def rom_path_for_site(attachments_root: Path, site_slug: str, game: str) -> Path:
-    """Filesystem path where ``site_slug``'s ROM for ``game`` lives.
+def rom_path_for_site(attachments_root: Path, folder: str, game: str) -> Path:
+    """Filesystem path where ``folder``'s ROM for ``game`` lives.
 
-    Layout: ``<attachments_root>/zelda-roms/<site_slug>/<game>.gb``.
-    Per-site directory matches bragi's multisite scoping; the filename
+    Layout: ``<attachments_root>/zelda-roms/<folder>/<game>.gb``.
+    ``folder`` is bragi's ``Site.upload_folder``: one per site, and unlike
+    the slug it never changes. The filename
     is normalized (we know the game), so the original upload filename
     is not preserved.
     """
-    return attachments_root / "zelda-roms" / site_slug / f"{game}.gb"
+    return attachments_root / "zelda-roms" / folder / f"{game}.gb"
 
 
 def store_rom(
     data: bytes,
     *,
     attachments_root: Path,
-    site_slug: str,
+    folder: str,
     game: str,
 ) -> str:
     """Atomically write ``data`` to the per-site ROM path and return its sha256.
@@ -92,7 +93,7 @@ def store_rom(
     Caller is responsible for having called :func:`validate_la_rom`
     first.
     """
-    final = rom_path_for_site(attachments_root, site_slug, game)
+    final = rom_path_for_site(attachments_root, folder, game)
     final.parent.mkdir(parents=True, exist_ok=True)
     partial = final.with_suffix(final.suffix + ".partial")
 
@@ -106,9 +107,9 @@ def store_rom(
     return hashlib.sha256(data).hexdigest()
 
 
-def read_rom(attachments_root: Path, site_slug: str, game: str) -> bytes:
-    """Read the stored ROM for ``site_slug`` and ``game``.
+def read_rom(attachments_root: Path, folder: str, game: str) -> bytes:
+    """Read the stored ROM for ``folder`` and ``game``.
 
     Raises :class:`FileNotFoundError` if the file is missing on disk.
     """
-    return rom_path_for_site(attachments_root, site_slug, game).read_bytes()
+    return rom_path_for_site(attachments_root, folder, game).read_bytes()

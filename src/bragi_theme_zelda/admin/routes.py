@@ -145,7 +145,7 @@ def build_admin_blueprint(
             sha = store_rom(
                 data,
                 attachments_root=attachments_root,
-                site_slug=site.slug,
+                folder=site.upload_folder,
                 game="la",
             )
         except OSError as exc:
@@ -165,7 +165,7 @@ def build_admin_blueprint(
 
     def _handle_delete(site: Any):  # type: ignore[no-untyped-def]
         attachments_root = Path(settings.attachments_root)
-        path = rom_path_for_site(attachments_root, site.slug, "la")
+        path = rom_path_for_site(attachments_root, site.upload_folder, "la")
         if path.exists():
             path.unlink()
         _persist_site_extra_setting(site, "zelda_rom_la_sha256", None)

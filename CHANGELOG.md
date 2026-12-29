@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The theme needs bragi 1.57.0 or later, and the images are built on it.
+
+### Fixed
+
+- The uploaded ROM is still found after the site's slug changes. Before,
+  the sprites went blank while the admin still showed the ROM as active.
+  If you changed the slug before this update and sprites are missing or
+  come from an older ROM, upload the ROM again.
+
 ## [0.4.18] - 2026-06-20
 
 ### Fixed
