@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import hashlib
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
-from flask import Flask
+from flask import Flask, g
 
 from bragi_theme_zelda.delivery.rom_routes import build_rom_blueprint
 from bragi_theme_zelda.rom.cache import _cache_clear
@@ -34,8 +35,10 @@ def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Flask:
 
     flask_app = Flask(__name__)
     flask_app.config["TESTING"] = True
-    # Override site-slug resolution to a fixed value for these tests.
-    flask_app.config["ZELDA_TEST_SITE_SLUG"] = "testsite"
+    # bragi sets g.site for every request.
+    flask_app.before_request(
+        lambda: setattr(g, "site", SimpleNamespace(upload_folder="testsite"))
+    )
     flask_app.register_blueprint(build_rom_blueprint())
     return flask_app
 
@@ -47,14 +50,14 @@ def test_unknown_game_returns_404(app: Flask) -> None:
 
 def test_unknown_palette_returns_404(app: Flask, tmp_path: Path) -> None:
     rom = build_fixture_rom(tile_at_0x10000=checkerboard_tile())
-    store_rom(rom, attachments_root=tmp_path, site_slug="testsite", game="la")
+    store_rom(rom, attachments_root=tmp_path, folder="testsite", game="la")
     resp = app.test_client().get("/zelda/rom/la/neon/_fixture_tile.png")
     assert resp.status_code == 404
 
 
 def test_unknown_sprite_returns_404(app: Flask, tmp_path: Path) -> None:
     rom = build_fixture_rom(tile_at_0x10000=checkerboard_tile())
-    store_rom(rom, attachments_root=tmp_path, site_slug="testsite", game="la")
+    store_rom(rom, attachments_root=tmp_path, folder="testsite", game="la")
     resp = app.test_client().get("/zelda/rom/la/dmg/no_such_sprite.png")
     assert resp.status_code == 404
 
@@ -69,7 +72,7 @@ def test_happy_path_returns_png_with_etag_and_cache_control(
     tmp_path: Path,
 ) -> None:
     rom = build_fixture_rom(tile_at_0x10000=checkerboard_tile())
-    store_rom(rom, attachments_root=tmp_path, site_slug="testsite", game="la")
+    store_rom(rom, attachments_root=tmp_path, folder="testsite", game="la")
 
     resp = app.test_client().get("/zelda/rom/la/dmg/_fixture_tile.png")
     assert resp.status_code == 200
@@ -88,7 +91,7 @@ def test_happy_path_returns_png_with_etag_and_cache_control(
 
 def test_if_none_match_returns_304(app: Flask, tmp_path: Path) -> None:
     rom = build_fixture_rom(tile_at_0x10000=checkerboard_tile())
-    store_rom(rom, attachments_root=tmp_path, site_slug="testsite", game="la")
+    store_rom(rom, attachments_root=tmp_path, folder="testsite", game="la")
 
     client = app.test_client()
     first = client.get("/zelda/rom/la/dmg/_fixture_tile.png")

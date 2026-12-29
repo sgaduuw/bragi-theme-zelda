@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.19] - 2026-12-29
+
+### Changed
+
+- The theme needs bragi 1.57.0 or later, and the images are built on it.
+  The `v0.4.18` images used bragi 1.36.0. Coming from those, make a backup
+  and read bragi's changelog from 1.37.0 to 1.57.0 first: the upgrade
+  changes the database, and the old images can't undo that. Upgrade the
+  admin and delivery images together. If you use `bragi-tracking`, you
+  already have bragi 1.57.0.
+
+### Fixed
+
+- The uploaded ROM is still found after the site's slug changes. Before,
+  the sprites went blank while the admin still showed the ROM as active.
+  If you changed the slug before this update and sprites are missing or
+  come from an older ROM, upload the ROM again.
+- Installing the theme no longer downgrades Pillow to version 12, while
+  bragi 1.55.0 and later need 13. This affected the `bragi-tracking`
+  images.
+
 ## [0.4.18] - 2026-06-20
 
 ### Fixed

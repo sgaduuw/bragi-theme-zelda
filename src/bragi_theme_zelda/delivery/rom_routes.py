@@ -20,7 +20,7 @@ import hashlib
 from pathlib import Path
 
 from bragi.settings import settings
-from flask import Blueprint, Response, abort, current_app, g, request
+from flask import Blueprint, Response, abort, g, request
 
 from bragi_theme_zelda.rom import get_sprite_png
 from bragi_theme_zelda.rom.cache import MANIFESTS
@@ -32,20 +32,12 @@ VALID_PALETTES = frozenset(PALETTES.keys())
 CACHE_CONTROL = "public, max-age=86400, immutable"
 
 
-def _resolve_site_slug() -> str:
-    """Resolve current site slug.
-
-    Production: bragi sets ``g.site`` during request resolution.
-    Tests: ``ZELDA_TEST_SITE_SLUG`` overrides for unit testing the
-    blueprint without standing up a full bragi app.
-    """
-    override = current_app.config.get("ZELDA_TEST_SITE_SLUG")
-    if override:
-        return str(override)
+def _resolve_folder() -> str:
+    """Upload folder of the site that bragi resolved for this request."""
     site = getattr(g, "site", None)
     if site is None:
         abort(404)
-    return str(site.slug)
+    return str(site.upload_folder)
 
 
 def _attachments_root() -> Path:
@@ -68,13 +60,13 @@ def build_rom_blueprint() -> Blueprint:
         if palette not in VALID_PALETTES:
             abort(404)
 
-        site_slug = _resolve_site_slug()
+        folder = _resolve_folder()
         attachments_root = _attachments_root()
 
         try:
             png_bytes = get_sprite_png(
                 attachments_root=attachments_root,
-                site_slug=site_slug,
+                folder=folder,
                 game=game,
                 palette=palette,
                 sprite_name=sprite_name,
