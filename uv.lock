@@ -109,7 +109,7 @@ wheels = [
 
 [[package]]
 name = "bragi-cms"
-version = "1.57.0"
+version = "1.57.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "alembic" },
@@ -132,14 +132,14 @@ dependencies = [
     { name = "sqlalchemy" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/6f/f7/47a236c42416498c8a2c788fff7fd10f6c0d575c8e65ef3816e60e27666f/bragi_cms-1.57.0.tar.gz", hash = "sha256:9422e575eaee97629a286a1015c2fd5a7c520be8d4b81cf48544c2eca4527c60", size = 1731774, upload-time = "2026-12-29T08:07:12.231Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/5a/1e/aecd919caa9c3033873c30d9ccf844567b78fad083b2f83990c96889dc7b/bragi_cms-1.57.1.tar.gz", hash = "sha256:aed35ebc19ff23b84caffaae04b8f2427066833a9e5ad2411dc7fc1b9451e703", size = 1739961, upload-time = "2026-12-29T18:32:27.329Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/21/ed/d682c1b730d9385686a1a235e65ece383dfcf1bf7bbe2368f86aef614cb3/bragi_cms-1.57.0-py3-none-any.whl", hash = "sha256:5a551f0be8dc34c95b1e7767bfda8a35519bd30a1bb93877f9b828b4518296f2", size = 1151718, upload-time = "2026-12-29T08:07:10.471Z" },
+    { url = "https://files.pythonhosted.org/packages/35/58/715f287df862903bbec137f92d2f044d75ef22bd61b7327b2d66f6ee8884/bragi_cms-1.57.1-py3-none-any.whl", hash = "sha256:54f0af4f40a3764fc3239d67b798c0a0bf602c7b3137f8375f2c4b80215a20be", size = 1152524, upload-time = "2026-12-29T18:32:25.708Z" },
 ]
 
 [[package]]
 name = "bragi-theme-zelda"
-version = "0.4.19"
+version = "0.4.20"
 source = { editable = "." }
 dependencies = [
     { name = "jinja2" },

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 
@@ -184,3 +186,144 @@ def test_404_page_renders_zzz_scene(client) -> None:
     assert b'class="error-page error-404"' in resp.data
     assert b"It's a bad omen." in resp.data or b"It&#39;s a bad omen." in resp.data
     assert b"WAKE UP" in resp.data
+    assert b'content="noindex"' in resp.data
+
+
+def _add_failing_route(client) -> None:
+    @client.application.route("/__boom")
+    def _boom():
+        raise RuntimeError("boom")
+
+
+def test_500_page_renders_game_over(client) -> None:
+    _add_failing_route(client)
+    resp = client.get("/__boom", headers={"Host": "zelda.test"})
+    assert resp.status_code == 500
+    assert b"GAME OVER" in resp.data
+    assert b"CONTINUE?" in resp.data
+
+
+def _add_redirect(db_session, source: str, target: str, status_code: int = 301) -> None:
+    from bragi.core.models.redirect import MatchType, Redirect, RedirectSource
+    from bragi.core.models.site import Site
+
+    db_session.add(
+        Redirect(
+            site_id=db_session.query(Site.id).scalar(),
+            source_path=source,
+            target=target,
+            match_type=MatchType.EXACT,
+            source=RedirectSource.SLUG_CHANGE,
+            status_code=status_code,
+        )
+    )
+    db_session.commit()
+
+
+def test_410_page_is_themed(client, db_session) -> None:
+    _add_redirect(db_session, "/gone/", "", 410)
+    resp = client.get("/gone/", headers={"Host": "zelda.test"})
+    assert resp.status_code == 410
+    assert b"no longer available" in resp.data
+    assert b"WAKE UP" in resp.data
+
+
+def test_page_renamed_and_renamed_back_redirects(client, db_session) -> None:
+    _add_redirect(db_session, "/links-awakening/", "/la/")
+    _add_redirect(db_session, "/la/", "/links-awakening/")
+    resp = client.get("/la/", headers={"Host": "zelda.test"})
+    assert (resp.status_code, resp.location) == (301, "/links-awakening/")
+
+
+def test_other_themes_keep_their_error_pages(client, db_session) -> None:
+    from bragi.core.models.site import Site
+
+    owner_id = db_session.query(Site).one().owner_user_id
+    db_session.add(
+        Site(
+            hostname="other.test",
+            slug="other",
+            title="Other",
+            theme="default",
+            owner_user_id=owner_id,
+        )
+    )
+    db_session.commit()
+
+    _add_failing_route(client)
+    for path, status in (("/nope/", 404), ("/__boom", 500)):
+        resp = client.get(path, headers={"Host": "other.test"})
+        assert resp.status_code == status
+        assert f"<h1>{status}" in resp.text
+        assert "zelda" not in resp.text
+
+
+def _tile_urls(client) -> list[str]:
+    html = client.get("/", headers={"Host": "zelda.test"}).text
+    return re.findall(r'pause-menu__tile">\s*<a href="([^"]+)"', html)
+
+
+def test_default_tiles_need_a_page(client, db_session) -> None:
+    """A page elsewhere in the tree is not at the address of a default tile."""
+    from bragi.core.models.page import Page, PageStatus
+
+    la = db_session.query(Page).filter_by(slug="links-awakening").one()
+    db_session.add(
+        Page(
+            site_id=la.site_id,
+            slug="about",
+            title="About",
+            parent_id=la.id,
+            status=PageStatus.PUBLISHED,
+            author_id=la.author_id,
+        )
+    )
+    db_session.commit()
+    assert _tile_urls(client) == ["/links-awakening/"]
+
+
+def test_no_tile_for_the_home_page_itself(client, db_session) -> None:
+    from bragi.core.models.page import Page
+    from bragi.core.models.site import Site
+
+    tail_cave = db_session.query(Page).filter_by(slug="tail-cave").one()
+    db_session.delete(tail_cave)
+    site = db_session.query(Site).one()
+    site.home_page_id = (
+        db_session.query(Page).filter_by(slug="links-awakening").one().id
+    )
+    db_session.commit()
+    assert _tile_urls(client) == []
+
+
+@pytest.mark.parametrize("home_published", [True, False])
+def test_tiles_for_pages_below_home(client, db_session, home_published) -> None:
+    from bragi.core.models.page import Page, PageStatus
+    from bragi.core.models.site import Site
+
+    site = db_session.query(Site).filter_by(hostname="zelda.test").one()
+
+    def add(slug: str, status=PageStatus.PUBLISHED, **fields) -> Page:
+        page = Page(
+            site_id=site.id,
+            slug=slug,
+            title=slug,
+            status=status,
+            author_id=site.owner_user_id,
+            **fields,
+        )
+        db_session.add(page)
+        db_session.flush()
+        return page
+
+    home = add("home", PageStatus.PUBLISHED if home_published else PageStatus.DRAFT)
+    site.home_page_id = home.id
+    add("maps", parent_id=home.id)
+    add("items", PageStatus.DRAFT, parent_id=home.id)
+    db_session.commit()
+
+    urls = _tile_urls(client)
+    # Below a draft home page nothing is online, so the default tiles show.
+    assert urls == (["/home/maps/"] if home_published else ["/links-awakening/"])
+    for url in urls:
+        assert client.get(url, headers={"Host": "zelda.test"}).status_code == 200

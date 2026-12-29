@@ -2,9 +2,9 @@
 
 Registers the Zelda (Link's Awakening) theme via `register_theme`,
 exposes `section_helper` + `page_ancestors` to Jinja templates via
-`register_template_globals`, serves the pause-menu inventory homepage
-via `resolve_home` when the active site's theme is "zelda", and
-installs themed 404/500 error pages via `on_app_init`.
+`register_template_globals`, and serves the pause-menu inventory homepage
+via `resolve_home` when the active site's theme is "zelda". The error
+pages are `delivery/error.html`, which bragi renders by itself.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from typing import Any, ClassVar
 
 import jinja2
 from bragi.api import AdminNotice, ThemeSpec, hookimpl
-from flask import Flask, g, make_response, redirect, render_template, request
+from flask import g, render_template
 from werkzeug.wrappers import Response
 
 from bragi_theme_zelda.section import DEFAULT_SECTION_LABELS
@@ -241,10 +241,10 @@ def resolve_home(site: Any) -> Generator[None]:
 def _home_tiles_for(site: Any) -> list[dict[str, str]]:
     """Return the inventory-tile dict list rendered on the pause-menu home.
 
-    Each tile carries: slug, title, url, sprite. Reads published children of
-    site.home_page_id when that field is set; otherwise falls back to a
-    hardcoded [LA, OoT, About] list so the page is never empty on a fresh
-    site.
+    Each tile carries: slug, title, url, sprite. Lists the children of the
+    site's home page; without any, the [LA, OoT, About] pages. Only pages
+    that visitors can open, so a fresh site has no tiles, and never the
+    home page itself.
 
     The sprite value is the PNG filename stem under
     `static/sprites/items/`; the template appends `.png`.
@@ -254,7 +254,7 @@ def _home_tiles_for(site: Any) -> list[dict[str, str]]:
     # mirrors the pattern used in _section_helper above.
     from bragi.core.db import SessionLocal
     from bragi.core.models.page import Page as _Page
-    from bragi.core.models.page import PageStatus
+    from bragi.core.url import page_url_for, served_page_ids
 
     fallback: list[dict[str, str]] = [
         {
@@ -277,133 +277,32 @@ def _home_tiles_for(site: Any) -> list[dict[str, str]]:
         },
     ]
 
-    home_id = getattr(site, "home_page_id", None)
-    if home_id is None:
-        return fallback
-
+    home_id = site.home_page_id
     with SessionLocal() as session:
-        children = (
-            session.query(_Page)
-            .filter_by(site_id=site.id, parent_id=home_id, status=PageStatus.PUBLISHED)
-            .order_by(_Page.menu_order, _Page.title)
-            .all()
-        )
+        served = served_page_ids(session, site)
+
+        def served_below(parent_id: int | None) -> list[Any]:
+            pages = (
+                session.query(_Page)
+                .filter_by(site_id=site.id, parent_id=parent_id)
+                .order_by(_Page.menu_order, _Page.title)
+            )
+            return [p for p in pages if p.id in served and p.id != home_id]
+
+        children = served_below(home_id) if home_id is not None else []
         if not children:
-            return fallback
+            top_level = {p.slug for p in served_below(None)}
+            return [tile for tile in fallback if tile["slug"] in top_level]
         return [
             {
                 "slug": p.slug,
                 "title": p.title,
-                # bragi's url_for_page is not available here; cheap path
-                # build is fine for top-level children of the home page.
-                "url": f"/{p.slug}/",
+                "url": page_url_for(p, db=session),
                 # PNG name convention: slug hyphens become underscores.
                 "sprite": p.slug.replace("-", "_"),
             }
             for p in children
         ]
-
-
-@hookimpl
-def on_app_init(app: Flask, registry: Any) -> None:
-    """Install themed 404/500 error pages on the delivery app.
-
-    Fires after bragi's core middleware (including `register_redirect_handler`)
-    has already installed its own `@app.errorhandler(404)` that emits a plain
-    "Not Found" text response as the redirect-miss fallback. Flask resolves
-    multiple `errorhandler` registrations for the same code by using the last
-    one registered; this hookimpl fires after core middleware, so our handler
-    wins.
-
-    For zelda-themed sites our handler replicates the redirect-chain logic
-    (it has to, because we replaced the handler that ran it) using
-    `pm.hook.resolve_redirect` from the plugin manager already stored on
-    `app.extensions`. For unresolved paths on zelda sites, we render the
-    ZZZZZ 404 template. For non-zelda sites or no-site-resolved requests, we
-    fall back to the plain-text "Not Found" so other sites sharing the
-    same delivery process are unaffected.
-
-    The 500 handler is unconditional: a server error on any site deserves a
-    page rather than a Werkzeug plaintext traceback, and the zelda 500
-    template (`GAME OVER / CONTINUE?`) is readable without zelda-specific
-    branding.
-
-    TODO: replace this entire workaround once bragi exposes a
-    `register_error_handlers(app)` hookspec. The redirect-chain replication
-    below is a copy of bragi's canonical handler and will drift if bragi's
-    upstream changes; the workaround exists only because there is no clean
-    way to install a themed errorhandler without it today.
-    """
-    # Maximum hops mirrors bragi's own constant in core/middleware/redirects.py.
-    # Kept local to avoid importing from bragi.core (plugin boundary).
-    max_hops = 3
-
-    @app.errorhandler(404)
-    def _themed_404(_exc: object) -> Response:
-        from flask import current_app
-
-        site = g.get("site")
-        if site is None:
-            # No site resolved: plain fallback, same as bragi's core handler.
-            return make_response("Not Found", 404)
-
-        pm = current_app.extensions.get("plugin_manager")
-        if pm is not None:
-            # Run the redirect chain before deciding this is a real 404.
-            # Mirrors the logic in bragi's register_redirect_handler but
-            # stays within the plugin boundary (no bragi.core imports).
-            initial_path = request.path
-            current_path = initial_path
-            seen: set[str] = {initial_path}
-            first_status: int | None = None
-            final_target: str | None = None
-
-            for _ in range(max_hops):
-                result = pm.hook.resolve_redirect(site=site, path=current_path)
-                if result is None:
-                    break
-                if first_status is None:
-                    first_status = result.status_code
-                if result.status_code == 410:
-                    return make_response("Gone", 410)
-                final_target = result.target
-                if final_target in seen:
-                    current_app.logger.warning(
-                        "Redirect loop detected on %r (chain: %s)",
-                        initial_path,
-                        [*list(seen), final_target],
-                    )
-                    return make_response("Internal Server Error: redirect loop", 500)
-                seen.add(final_target)
-                if not final_target.startswith("/"):
-                    break
-                current_path = final_target
-
-            if final_target is not None:
-                assert first_status is not None
-                return redirect(final_target, code=first_status)
-
-        # No redirect matched. Render the themed 404 for zelda sites;
-        # fall back to plain text for any other theme.
-        if getattr(site, "theme", None) == "zelda":
-            body = render_template("delivery/errors/404.html", site=site)
-            return make_response(body, 404)
-
-        return make_response("Not Found", 404)
-
-    @app.errorhandler(500)
-    def _themed_500(_exc: object) -> Response:
-        site = g.get("site")
-        try:
-            body = render_template(
-                "delivery/errors/500.html",
-                site=site,
-            )
-        except Exception:
-            # If template rendering itself fails, fall back to plain text so
-            # the error page can't recursively 500.
-            return make_response("Internal Server Error", 500)
-        return make_response(body, 500)
 
 
 @hookimpl
@@ -507,7 +406,6 @@ def admin_notices(site: Any) -> list[AdminNotice]:
 __all__ = [
     "admin_notices",
     "claims_root_route",
-    "on_app_init",
     "register_admin_blueprint",
     "register_delivery_blueprint",
     "register_template_globals",
