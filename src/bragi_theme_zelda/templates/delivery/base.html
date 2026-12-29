@@ -3,6 +3,7 @@
 <html lang="{{ site.locale if site else 'en' }}" data-section="{{ _section[0] }}">
 <head>
   <meta charset="utf-8">
+  <meta name="generator" content="Bragi">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ site.title if site else 'bragi-theme-zelda' }}{% endblock %}</title>
   {% block meta %}
@@ -10,7 +11,7 @@
     {% if canonical_url %}<link rel="canonical" href="{{ canonical_url }}">{% endif %}
     {% if noindex %}<meta name="robots" content="noindex">{% endif %}
   {% endblock %}
-  {% if site %}<link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="/feed.xml">{% endif %}
+  {% block feed_links %}{% if site %}<link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="/feed.xml">{% endif %}{% endblock %}
   {% if webmention_endpoint_url is defined and webmention_endpoint_url() %}<link rel="webmention" href="{{ webmention_endpoint_url() }}">{% endif %}
   {% if pygments_css_url is defined %}<link rel="stylesheet" href="{{ pygments_css_url }}">{% endif %}
   <link rel="stylesheet" href="/theme/zelda/static/css/theme.css">
@@ -57,6 +58,7 @@
       [ LCD / POCKET ]
     </button>
     <span class="copy">&copy; {{ site.title }}</span>
+    {% include "delivery/_profile_links.html" %}
   </footer>
   {% endif %}
   <script src="/theme/zelda/static/js/cosplay.js" defer></script>
