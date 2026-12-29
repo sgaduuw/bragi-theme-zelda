@@ -504,7 +504,7 @@ figure.gb-frame img.pixelated { image-rendering: pixelated; }
 hr {
   border: 0;
   height: 32px;
-  background-image: url("/theme/zelda/static/sprites/heart_container_placeholder.png");
+  background-image: url("/theme/zelda/static/sprites/items/heart_container.png");
   background-repeat: space;
   background-position: center;
   background-size: 32px 32px;

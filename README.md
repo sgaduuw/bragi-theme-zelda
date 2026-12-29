@@ -34,9 +34,9 @@ not intended as a general-purpose Zelda theme.
 
 v0.5.0 fills the gaps between this theme and bragi's own themes: your profile
 links in the footer, styles for callouts, the résumé page, images, photo
-credits and embeds, and a canonical address and description for the home page.
-Large images no longer run off the page. The variant images are built on bragi
-v1.57.2.
+credits and embeds, and a description and (if the site has a canonical URL) a
+canonical address for the home page. Large images no longer run off the page.
+The variant images are built on bragi v1.57.2.
 
 v0.4.20 fixes the tiles on the home page: they link to the right address,
 and pages that visitors can't open get no tile. The theme now uses bragi's
