@@ -91,7 +91,7 @@ def test_status_get_with_active_rom_shows_sha_and_preview_grid(
     sha = store_rom(
         fixture_rom_bytes,
         attachments_root=tmp_path,
-        site_slug=slug,
+        folder=slug,
         game="la",
     )
     site_row = db_session.execute(
@@ -148,6 +148,51 @@ def test_upload_post_with_valid_rom_stores_file_and_sha(
     sha = site_row.extra_settings.get("zelda_rom_la_sha256")
     assert sha is not None
     assert len(sha) == 64
+
+
+def test_rom_survives_a_slug_change(
+    bragi_admin_app_with_zelda_site: tuple[Flask, str, str, str],
+    db_session: Session,
+    tmp_path: Path,
+    fixture_rom_bytes: bytes,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bragi.apps.delivery import create_delivery_app
+    from bragi.settings import settings as bragi_settings
+
+    monkeypatch.setattr(bragi_settings, "attachments_root", str(tmp_path))
+    app, slug, email, password = bragi_admin_app_with_zelda_site
+    client, token, upload_path = _authed_client_with_csrf(app, slug, email, password)
+
+    def post(path: str, **data: object) -> None:
+        resp = client.post(path, data={"_csrf_token": token, **data})
+        assert resp.status_code in (302, 303)
+
+    def sprite_status() -> int:
+        return (
+            create_delivery_app()
+            .test_client()
+            .get("/zelda/rom/la/dmg/marin.png", headers={"Host": hostname})
+            .status_code
+        )
+
+    site = db_session.execute(select(Site).where(Site.slug == slug)).scalar_one()
+    hostname = site.hostname
+    assert sprite_status() == 404
+    post(upload_path, action="upload", rom=(io.BytesIO(fixture_rom_bytes), "la.gb"))
+    assert sprite_status() == 200
+
+    site.slug = "renamed"
+    db_session.commit()
+    assert sprite_status() == 200
+
+    # Replacing and removing use the same file.
+    renamed_path = upload_path.replace(slug, "renamed")
+    post(renamed_path, action="replace", rom=(io.BytesIO(fixture_rom_bytes), "la.gb"))
+    assert len(list(tmp_path.rglob("*.gb"))) == 1
+    post(renamed_path, action="delete")
+    assert not list(tmp_path.rglob("*.gb"))
+    assert sprite_status() == 404
 
 
 def test_upload_post_with_invalid_rom_rejects_and_keeps_state_clean(
@@ -257,7 +302,7 @@ def test_delete_post_removes_file_and_clears_sha(
     sha = store_rom(
         fixture_rom_bytes,
         attachments_root=tmp_path,
-        site_slug=slug,
+        folder=slug,
         game="la",
     )
     site_row = db_session.execute(

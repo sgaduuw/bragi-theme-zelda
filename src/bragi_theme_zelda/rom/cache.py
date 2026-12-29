@@ -83,7 +83,7 @@ def _cached_png(
 
 def get_sprite_png(
     attachments_root: Path,
-    site_slug: str,
+    folder: str,
     game: str,
     palette: str,
     sprite_name: str,
@@ -96,18 +96,18 @@ def get_sprite_png(
     """
     if palette not in PALETTES:
         raise KeyError(f"unknown palette: {palette!r}")
-    rom_path, mtime_ns = _stat_rom(attachments_root, site_slug, game)
+    rom_path, mtime_ns = _stat_rom(attachments_root, folder, game)
     return _cached_png(str(rom_path), mtime_ns, game, palette, sprite_name)
 
 
-def _stat_rom(attachments_root: Path, site_slug: str, game: str) -> tuple[Path, int]:
+def _stat_rom(attachments_root: Path, folder: str, game: str) -> tuple[Path, int]:
     """Return (path, mtime_ns), raising FileNotFoundError if the file is missing.
 
     Single syscall, replaces the prior exists-check + later stat split.
     """
     from bragi_theme_zelda.rom.upload import rom_path_for_site
 
-    path = rom_path_for_site(attachments_root, site_slug, game)
+    path = rom_path_for_site(attachments_root, folder, game)
     return path, os.stat(path).st_mtime_ns  # raises FileNotFoundError if absent
 
 

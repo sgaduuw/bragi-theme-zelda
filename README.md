@@ -286,7 +286,7 @@ Character portraits and iconic item sprites can be extracted live from an operat
 Link's Awakening (1993, Game Boy) ROM. The theme package itself ships zero Nintendo IP; each
 operator brings their own legally-dumped cartridge data.
 
-After installing the theme, visit:
+The theme needs bragi 1.57.0 or later. After installing it, visit:
 
 ```
 /admin/sites/<your-site-slug>/zelda/rom/upload
