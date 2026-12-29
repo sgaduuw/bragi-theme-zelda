@@ -27,7 +27,11 @@ not intended as a general-purpose Zelda theme.
 - **`prefers-reduced-motion` respected:** Any animation that moves (ZZZZZ float, item-
   acquired scroll, PUSH START blink) switches to a static render.
 
-## Status: v0.4.18
+## Status: v0.4.19
+
+v0.4.19 keeps the uploaded ROM when the site's slug changes. The ROM is
+now stored in the site's fixed upload folder, so the theme needs bragi
+1.57.0 or later. The variant images are built on bragi v1.57.0.
 
 v0.4.18 fixes prose links reading as ordinary underlined body text. On
 the GB palette a link dark enough to clear WCAG AA against the page sits
@@ -329,13 +333,13 @@ directly instead of writing a downstream Dockerfile:
 
 ```dockerfile
 # Delivery container — bragi-delivery + bragi-theme-zelda preinstalled.
-FROM ghcr.io/sgaduuw/bragi-delivery-zelda:v0.4.18
+FROM ghcr.io/sgaduuw/bragi-delivery-zelda:v0.4.19
 # That's it. No further pip install step needed.
 ```
 
 ```dockerfile
 # Admin container — bragi-admin + bragi-theme-zelda preinstalled.
-FROM ghcr.io/sgaduuw/bragi-admin-zelda:v0.4.18
+FROM ghcr.io/sgaduuw/bragi-admin-zelda:v0.4.19
 # That's it. No further pip install step needed.
 ```
 
@@ -370,7 +374,7 @@ for development against an unreleased commit.
 FROM ghcr.io/sgaduuw/bragi-delivery:v1.57.0
 
 # Install from PyPI (pin to a specific version).
-RUN pip install --no-cache-dir bragi-theme-zelda==0.4.18
+RUN pip install --no-cache-dir bragi-theme-zelda==0.4.19
 
 # For development against an unreleased commit, use the git+https form instead:
 # RUN pip install --no-cache-dir \
@@ -383,16 +387,16 @@ RUN pip install --no-cache-dir bragi-theme-zelda==0.4.18
 FROM ghcr.io/sgaduuw/bragi-admin:v1.57.0
 
 # Install from PyPI (pin to a specific version).
-RUN pip install --no-cache-dir bragi-theme-zelda==0.4.18
+RUN pip install --no-cache-dir bragi-theme-zelda==0.4.19
 
 # For development against an unreleased commit, use the git+https form instead:
 # RUN pip install --no-cache-dir \
 #     "git+https://github.com/sgaduuw/bragi-theme-zelda.git@<sha-or-branch>"
 ```
 
-Replace the version pins with the versions to deploy; theme versions after 0.4.18 need bragi
+Replace the version pins with the versions to deploy; theme versions from 0.4.19 need bragi
 1.57.0 or later. v0.1.1 is the first PyPI-published
-release; v0.1.0 is git-tag-only. v0.4.18 is the current release.
+release; v0.1.0 is git-tag-only. v0.4.19 is the current release.
 
 ## Development
 

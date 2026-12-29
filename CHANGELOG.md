@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.19] - 2026-12-29
+
 ### Changed
 
 - The theme needs bragi 1.57.0 or later, and the images are built on it.
