@@ -49,6 +49,8 @@ jobs:
   publish-docker:
     needs: publish-pypi
     runs-on: ubuntu-latest
+    # The Dockerfiles retry any failed install, also one that is slow to fail.
+    timeout-minutes: 60
     strategy:
       matrix:
         image: [admin, delivery]
