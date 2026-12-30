@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The tiles on the home page and the parts of the breadcrumbs are level. All
+  but the first sat 4 pixels too low.
+
 ## [0.5.0] - 2026-12-30
 
 ### Added
