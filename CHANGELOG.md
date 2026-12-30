@@ -7,10 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-30
+
 ### Fixed
 
 - The tiles on the home page and the parts of the breadcrumbs are level. All
   but the first sat 4 pixels too low.
+
+### Changed
+
+- The images are built on bragi 1.57.3. It has no database migration, and
+  the theme still works with bragi 1.57.0.
 
 ## [0.5.0] - 2026-12-30
 
