@@ -452,7 +452,7 @@ footer.site .profile-links__link { color: inherit; }
   gap: 0.25rem;
 }
 
-.breadcrumbs li { display: inline; }
+.breadcrumbs li { display: inline; margin: 0; }
 .breadcrumbs li.sep { color: var(--muted-fg); opacity: 0.6; }
 .breadcrumbs a { color: var(--muted-fg); text-decoration: none; }
 .breadcrumbs a:hover { text-decoration: underline; }
@@ -770,6 +770,7 @@ figure { margin: var(--space-md) 0; }
   max-width: 40rem;
 }
 
+.pause-menu__tile { margin: 0; } /* or `li + li` moves all but the first down */
 .pause-menu__tile a {
   display: block;
   padding: var(--space-md);
