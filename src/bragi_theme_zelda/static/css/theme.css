@@ -452,7 +452,7 @@ footer.site .profile-links__link { color: inherit; }
   gap: 0.25rem;
 }
 
-.breadcrumbs li { display: inline; }
+.breadcrumbs li { display: inline; margin: 0; }
 .breadcrumbs li.sep { color: var(--muted-fg); opacity: 0.6; }
 .breadcrumbs a { color: var(--muted-fg); text-decoration: none; }
 .breadcrumbs a:hover { text-decoration: underline; }
