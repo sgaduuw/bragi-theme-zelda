@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The site icon you choose in bragi 1.60 is named in the head of every page,
+  so browsers show a new one right away.
+- Styles for lists of posts, dates, the links on a profile page and the
+  link back from a footnote.
+
+### Fixed
+
+- Everything on a printed page is readable. Code, table headings and links in
+  text boxes came out white, and in dark mode quotes and footnotes did too or
+  were light grey.
+
 ## [0.5.1] - 2026-12-30
 
 ### Fixed

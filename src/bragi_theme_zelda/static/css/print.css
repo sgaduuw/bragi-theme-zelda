@@ -5,13 +5,27 @@
  * still in the alt). */
 
 @media print {
-  :root {
+  /* The second selector outranks a theme the visitor chose on an Ocarina page. */
+  :root,
+  [data-theme][data-section] {
     color-scheme: light;
     --gb-0: #000;
     --gb-1: #444;
     --gb-2: #ccc;
     --gb-3: #fff;
     --accent-link: #000;
+    /* Also the roles: some are light text on a dark box, and paper has no boxes. */
+    --page-bg: #fff;
+    --page-fg: #000;
+    --chrome-bg: #fff;
+    --chrome-fg: #000;
+    --panel-bg: #fff;
+    --panel-border: #000;
+    --panel-label-bg: #fff;
+    --panel-label-fg: #000;
+    --inset-bg: #fff;
+    --muted-fg: #444;
+    --rule-soft: #444;
   }
   header.site,
   footer.site,
