@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Everything on a printed page is readable. Code, table headings and links in
+- The text of a printed page is readable. Code, table headings and links in
   text boxes came out white, and in dark mode quotes and footnotes did too or
   were light grey.
 

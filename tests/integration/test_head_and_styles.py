@@ -218,7 +218,11 @@ def test_printing_sets_every_colour_role(client) -> None:
     roles = set(re.findall(r"(--[\w-]+): var\(", dark))
     assert {"--page-fg", "--muted-fg"} <= roles
     printed = client.get("/theme/zelda/static/css/print.css", headers=HOST).text
-    assert roles - set(re.findall(r"(--[\w-]+):", printed)) == set()
+    values = dict(re.findall(r"(--[\w-]+): (#\w+);", printed))
+    assert roles - set(values) == set()
+    for role in roles:
+        light = role.endswith("-bg")
+        assert values[role] in (("#fff",) if light else ("#000", "#444")), role
 
 
 def test_the_head_uses_bragis_site_icon(client, db_session, site) -> None:

@@ -599,7 +599,7 @@ section.footnotes a.footnote-backref { text-decoration: none; margin-left: 0.25r
 .post-list .excerpt { margin: var(--space-xs) 0 0; }
 .profile__links { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); }
 .profile__links li { margin: 0; }
-.meta { color: var(--muted-fg); font-size: 0.9rem; }
+.meta { font-size: 0.9rem; } /* the muted colour is too faint on the green page */
 
 /* TOC wrapper (bragi's long-post TOC). */
 .toc-wrapper {
