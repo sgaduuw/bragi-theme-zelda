@@ -105,11 +105,3 @@ def store_rom(
     os.replace(partial, final)
 
     return hashlib.sha256(data).hexdigest()
-
-
-def read_rom(attachments_root: Path, folder: str, game: str) -> bytes:
-    """Read the stored ROM for ``folder`` and ``game``.
-
-    Raises :class:`FileNotFoundError` if the file is missing on disk.
-    """
-    return rom_path_for_site(attachments_root, folder, game).read_bytes()

@@ -589,6 +589,17 @@ sup.footnote-ref { font-size: 0.75em; line-height: 0; vertical-align: super; }
 sup.footnote-ref a { text-decoration: none; }
 sup.footnote-ref a::before { content: "["; }
 sup.footnote-ref a::after { content: "]"; }
+section.footnotes a.footnote-backref { text-decoration: none; margin-left: 0.25rem; }
+
+/* Lists of posts, dates and the links on a profile page. */
+.post-list,
+.profile__links { list-style: none; padding-left: 0; }
+.post-list li + li { margin-top: var(--space-md); }
+.post-list h2 { margin-bottom: var(--space-xs); }
+.post-list .excerpt { margin: var(--space-xs) 0 0; }
+.profile__links { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); }
+.profile__links li { margin: 0; }
+.meta { font-size: 0.9rem; } /* the muted colour is too faint on the green page */
 
 /* TOC wrapper (bragi's long-post TOC). */
 .toc-wrapper {

@@ -16,6 +16,8 @@
   {% if pygments_css_url is defined %}<link rel="stylesheet" href="{{ pygments_css_url }}">{% endif %}
   <link rel="stylesheet" href="/theme/zelda/static/css/theme.css">
   <link rel="stylesheet" href="/theme/zelda/static/css/print.css" media="print">
+  {# The site icon from bragi 1.60; older versions don't have it. #}
+  {% include "delivery/_site_icon.html" ignore missing %}
   {% block social_meta %}{% endblock %}
   {% block jsonld %}{% endblock %}
   <meta name="color-scheme" content="light dark">

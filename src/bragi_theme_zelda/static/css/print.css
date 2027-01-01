@@ -5,13 +5,27 @@
  * still in the alt). */
 
 @media print {
-  :root {
+  /* The second selector outranks a theme the visitor chose on an Ocarina page. */
+  :root,
+  [data-theme][data-section] {
     color-scheme: light;
     --gb-0: #000;
     --gb-1: #444;
     --gb-2: #ccc;
     --gb-3: #fff;
     --accent-link: #000;
+    /* Also the roles: some are light text on a dark box, and paper has no boxes. */
+    --page-bg: #fff;
+    --page-fg: #000;
+    --chrome-bg: #fff;
+    --chrome-fg: #000;
+    --panel-bg: #fff;
+    --panel-border: #000;
+    --panel-label-bg: #fff;
+    --panel-label-fg: #000;
+    --inset-bg: #fff;
+    --muted-fg: #444;
+    --rule-soft: #444;
   }
   header.site,
   footer.site,
@@ -32,17 +46,12 @@
   html { background: #fff; }
   body { background: #fff; color: #000; font-family: serif; }
   h1, h2, h3 { font-family: serif; letter-spacing: 0; }
-  a { color: #000; text-decoration: underline; }
+  a { text-decoration: underline; }
   figure.gb-frame { border: 1px solid #000; background: transparent; }
   figure.gb-frame .gb-frame__label { display: none; }
   figure.gb-frame .gb-frame__inner { padding: 0; background: transparent; }
   figure.gb-frame img { border: 1px solid #000; }
   hr { background-image: none; border-top: 1px solid #000; height: 1px; }
-  .textbox {
-    background: transparent;
-    color: #000;
-    border: 1px solid #000;
-  }
   .callout,
   .bragi-embed--pending,
   .bragi-embed--youtube { border-color: #000; }
