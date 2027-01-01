@@ -220,6 +220,8 @@ def test_printing_sets_every_colour_role(client) -> None:
     printed = client.get("/theme/zelda/static/css/print.css", headers=HOST).text
     values = dict(re.findall(r"(--[\w-]+): (#\w+);", printed))
     assert roles - set(values) == set()
+    assert values["--accent-link"] == "#000"
+    assert "[data-theme][data-section] {" in printed  # a chosen theme on Ocarina
     for role in roles:
         light = role.endswith("-bg")
         assert values[role] in (("#fff",) if light else ("#000", "#444")), role
