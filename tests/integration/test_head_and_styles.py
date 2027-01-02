@@ -6,6 +6,7 @@ from __future__ import annotations
 import re
 
 import pytest
+from bragi.core.models.attachment import Attachment
 from bragi.core.models.page import Page, PageKind, PageStatus
 from bragi.core.models.post import Post, PostStatus
 from bragi.core.models.site import Site
@@ -202,3 +203,42 @@ def test_every_image_and_embed_class_of_bragi_has_a_style(client) -> None:
 def test_a_large_image_stays_inside_the_page(client) -> None:
     css = client.get("/theme/zelda/static/css/theme.css", headers=HOST).text
     assert re.search(r"^img \{ max-width: 100%; height: auto; \}", css, re.M)
+
+
+def test_the_lists_and_dates_of_bragi_have_a_style(client) -> None:
+    css = client.get("/theme/zelda/static/css/theme.css", headers=HOST).text
+    for name in ("post-list", "profile__links", "meta", "excerpt", "footnote-backref"):
+        assert re.search(rf"\.{name}\b[^{{}}]*{{", css), name
+
+
+def test_printing_sets_every_colour_role(client) -> None:
+    """In dark mode the roles point at light colours, which paper hides."""
+    css = client.get("/theme/zelda/static/css/theme.css", headers=HOST).text
+    dark = css.partition('[data-theme="gb-pocket"] {')[2].partition("}")[0]
+    roles = set(re.findall(r"(--[\w-]+): var\(", dark))
+    assert {"--page-fg", "--muted-fg"} <= roles
+    printed = client.get("/theme/zelda/static/css/print.css", headers=HOST).text
+    values = dict(re.findall(r"(--[\w-]+): (#\w+);", printed))
+    assert roles - set(values) == set()
+    assert values["--accent-link"] == "#000"
+    assert "[data-theme][data-section] {" in printed  # a chosen theme on Ocarina
+    for role in roles:
+        light = role.endswith("-bg")
+        assert values[role] in (("#fff",) if light else ("#000", "#444")), role
+
+
+def test_the_head_uses_bragis_site_icon(client, db_session, site) -> None:
+    if not hasattr(Site, "icon_image_id"):
+        pytest.skip("this bragi has no site icon")
+    icon = Attachment(
+        site_id=site.id,
+        filename="icon.png",
+        content_type="image/png",
+        size_bytes=1,
+        storage_key="icon.png",
+    )
+    db_session.add(icon)
+    db_session.flush()
+    site.icon_image_id = icon.id
+    db_session.commit()
+    assert '<link rel="icon" href="/favicon.ico?v=' in _head(client)
