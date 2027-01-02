@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2027-01-02
+
 ### Added
 
 - The site icon you choose in bragi 1.60 is named in the head of every page,
@@ -19,6 +21,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The text of a printed page is readable. Code, table headings and links in
   text boxes came out white, and in dark mode quotes and footnotes did too or
   were light grey.
+
+### Changed
+
+- The images are built on bragi 1.60.0, which has a database migration. Back
+  up your data first. The theme itself still works with bragi 1.57.0.
 
 ## [0.5.1] - 2026-12-30
 
