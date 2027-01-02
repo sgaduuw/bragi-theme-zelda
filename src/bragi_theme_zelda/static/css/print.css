@@ -34,6 +34,8 @@
   .push-start-splash,
   .item-acquired,
   .theme-toggle,
+  .bragi-embed-play,
+  .zzz-anim,
   .rupee-counter {
     display: none !important;
   }

@@ -633,6 +633,10 @@ img.align-center { clear: both; }
  * Small enough for four images and a column of text on a phone. */
 .zelda-prose td img,
 .zelda-prose th img { max-width: clamp(2.5rem, 12.5vw, 8rem); }
+/* A table with more columns scrolls by itself, not the whole page. */
+@media screen and (max-width: 30rem) {
+  .zelda-prose table:has(tr > :nth-child(5)) { display: block; overflow-x: auto; }
+}
 
 figure { margin: var(--space-md) 0; }
 .credit { font-size: 0.85rem; font-style: italic; }
