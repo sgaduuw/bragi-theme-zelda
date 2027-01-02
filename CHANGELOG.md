@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A table with five or more columns scrolls by itself on a phone if it is
+  too wide. The whole page scrolled sideways.
+- The play sign of a video and the sleeping Zs on the 404 page are not
+  printed. They came out white.
+
 ## [0.6.0] - 2027-01-02
 
 ### Added

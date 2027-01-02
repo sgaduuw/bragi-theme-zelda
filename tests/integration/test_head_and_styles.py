@@ -227,6 +227,23 @@ def test_printing_sets_every_colour_role(client) -> None:
         assert values[role] in (("#fff",) if light else ("#000", "#444")), role
 
 
+def test_printing_leaves_out_what_only_works_on_a_screen(client) -> None:
+    printed = client.get("/theme/zelda/static/css/print.css", headers=HOST).text
+    hidden = re.search(r"([^{}]*)\{\s*display: none !important;", printed)
+    assert hidden is not None
+    assert {".bragi-embed-play", ".zzz-anim"} <= set(
+        re.findall(r"\.[\w.-]+", hidden[1])
+    )
+
+
+def test_a_wide_table_scrolls_by_itself_on_a_phone(client) -> None:
+    css = client.get("/theme/zelda/static/css/theme.css", headers=HOST).text
+    rule = r"table:has\(tr > :nth-child\(5\)\) \{ display: block; overflow-x: auto; \}"
+    assert re.search(
+        r"@media screen and \(max-width: 30rem\) \{\s*\.zelda-prose " + rule, css
+    )
+
+
 def test_the_head_uses_bragis_site_icon(client, db_session, site) -> None:
     if not hasattr(Site, "icon_image_id"):
         pytest.skip("this bragi has no site icon")
