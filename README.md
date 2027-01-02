@@ -30,9 +30,14 @@ not intended as a general-purpose Zelda theme.
 - **`prefers-reduced-motion` respected:** Any animation that moves (ZZZZZ float, item-
   acquired scroll, PUSH START blink) switches to a static render.
 
-## Status: v0.5.1
+## Status: v0.6.0
 
-v0.5.1 levels the tiles on the home page and the breadcrumbs. The variant
+v0.6.0 makes printed pages readable, adds missing styles for lists of posts,
+dates, profile links and footnotes, and names the site icon you choose in
+bragi 1.60 in every page. The variant images are built on bragi v1.60.0,
+which has a database migration.
+
+v0.5.1 levels the tiles on the home page and the breadcrumbs. Its variant
 images are built on bragi v1.57.3.
 
 v0.5.0 fills the gaps between this theme and bragi's own themes: your profile
@@ -352,13 +357,13 @@ directly instead of writing a downstream Dockerfile:
 
 ```dockerfile
 # Delivery container — bragi-delivery + bragi-theme-zelda preinstalled.
-FROM ghcr.io/sgaduuw/bragi-delivery-zelda:v0.5.1
+FROM ghcr.io/sgaduuw/bragi-delivery-zelda:v0.6.0
 # That's it. No further pip install step needed.
 ```
 
 ```dockerfile
 # Admin container — bragi-admin + bragi-theme-zelda preinstalled.
-FROM ghcr.io/sgaduuw/bragi-admin-zelda:v0.5.1
+FROM ghcr.io/sgaduuw/bragi-admin-zelda:v0.6.0
 # That's it. No further pip install step needed.
 ```
 
@@ -390,10 +395,10 @@ for development against an unreleased commit.
 #### Delivery container
 
 ```dockerfile
-FROM ghcr.io/sgaduuw/bragi-delivery:v1.57.3
+FROM ghcr.io/sgaduuw/bragi-delivery:v1.60.0
 
 # Install from PyPI (pin to a specific version).
-RUN pip install --no-cache-dir bragi-theme-zelda==0.5.1
+RUN pip install --no-cache-dir bragi-theme-zelda==0.6.0
 
 # For development against an unreleased commit, use the git+https form instead:
 # RUN pip install --no-cache-dir \
@@ -403,10 +408,10 @@ RUN pip install --no-cache-dir bragi-theme-zelda==0.5.1
 #### Admin container
 
 ```dockerfile
-FROM ghcr.io/sgaduuw/bragi-admin:v1.57.3
+FROM ghcr.io/sgaduuw/bragi-admin:v1.60.0
 
 # Install from PyPI (pin to a specific version).
-RUN pip install --no-cache-dir bragi-theme-zelda==0.5.1
+RUN pip install --no-cache-dir bragi-theme-zelda==0.6.0
 
 # For development against an unreleased commit, use the git+https form instead:
 # RUN pip install --no-cache-dir \
@@ -415,7 +420,7 @@ RUN pip install --no-cache-dir bragi-theme-zelda==0.5.1
 
 Replace the version pins with the versions to deploy; theme versions from 0.4.19 need bragi
 1.57.0 or later. v0.1.1 is the first PyPI-published
-release; v0.1.0 is git-tag-only. v0.5.1 is the current release.
+release; v0.1.0 is git-tag-only. v0.6.0 is the current release.
 
 ## Development
 
